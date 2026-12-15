@@ -4,6 +4,16 @@ All notable changes to IAM Policy Validator are documented in this file.
 
 The format is based on [Common Changelog](https://common-changelog.org/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.33.1] - 2026-12-15
+
+### Changed
+
+- Refresh locked dependencies, including boto3 and botocore 1.45.0, httpx 0.29.0, FastMCP 4.2.10 and ruff 0.17.7; minimum supported versions are unchanged. ([#258])
+- Update the GitHub Action's pinned `astral-sh/setup-uv` to 10.4.2 and `github/codeql-action/upload-sarif` to 4.39.6. ([#256])
+
+[#256]: https://github.com/boogy/iam-policy-validator/pull/256
+[#258]: https://github.com/boogy/iam-policy-validator/pull/258
+
 ## [1.33.0] - 2026-11-25
 
 ### Changed
@@ -1321,6 +1331,7 @@ _First release._
 
 [#164]: https://github.com/boogy/iam-policy-validator/pull/164
 [#162]: https://github.com/boogy/iam-policy-validator/issues/162
+[1.33.1]: https://github.com/boogy/iam-policy-validator/compare/v1.33.0...v1.33.1
 [1.33.0]: https://github.com/boogy/iam-policy-validator/compare/v1.32.0...v1.33.0
 [1.32.0]: https://github.com/boogy/iam-policy-validator/compare/v1.31.4...v1.32.0
 [1.31.4]: https://github.com/boogy/iam-policy-validator/compare/v1.31.3...v1.31.4
