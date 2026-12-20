@@ -174,6 +174,37 @@ class TestArnStrictlyValid:
     def test_colon_in_resource_when_pattern_has_none(self):
         assert arn_strictly_valid("arn:*:s3:::*/*", "arn:aws:s3:::bucket:extra/key") is False
 
+    def test_colon_in_place_of_separator(self):
+        # duo-labs/parliament#167: `bucket1:*` written for `bucket1/*`
+        assert arn_strictly_valid("arn:*:s3:::*/*", "arn:aws:s3:::bucket1:*") is False
+        assert arn_strictly_valid("arn:*:s3:::*/*", "arn:aws:s3:::bucket1:*/key") is False
+        assert arn_strictly_valid("arn:*:iam::*:user/*", "arn:aws:iam::123456789012:user:alice") is False
+
+    def test_colon_when_pattern_has_no_separator(self):
+        assert arn_strictly_valid("arn:*:s3:::*", "arn:aws:s3:::bucket:extra", resource_type="bucket") is False
+
+    def test_colon_in_name_after_separator(self):
+        # The AWS-managed Glue connection the S3 Tables integration passes to Glue
+        assert (
+            arn_strictly_valid(
+                "arn:*:glue:*:*:connection/*",
+                "arn:aws:glue:eu-central-1:123456789012:connection/aws:s3tables",
+            )
+            is True
+        )
+        # S3 object keys may contain colons
+        assert arn_strictly_valid("arn:*:s3:::*/*", "arn:aws:s3:::bucket/key:with:colon") is True
+
+    def test_colon_in_name_whose_charset_excludes_it(self):
+        # ECR repository names cannot contain a colon, but which names can is not in
+        # the service definitions: the rule checks the separator, not name charsets.
+        assert (
+            arn_strictly_valid(
+                "arn:*:ecr:*:*:repository/*", "arn:aws:ecr:eu-central-1:123456789012:repository/app:latest"
+            )
+            is True
+        )
+
     def test_role_arn_valid(self):
         assert (
             arn_strictly_valid(

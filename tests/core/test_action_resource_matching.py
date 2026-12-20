@@ -41,6 +41,15 @@ async def fetcher():
         ("iam:GetUser", "arn:aws:iam::123456789012:user/TestUser", True, "IAM user action"),
         ("iam:GetUser", "arn:aws:iam::*:user/*", True, "IAM with wildcards"),
         ("iam:CreateRole", "arn:aws:iam::123456789012:role/*", True, "IAM role action"),
+        # A colon is a typo only where the "/" separator belongs
+        (
+            "glue:PassConnection",
+            "arn:aws:glue:*:123456789012:connection/aws:s3tables",
+            True,
+            "AWS-managed Glue connection the S3 Tables integration passes to Glue",
+        ),
+        ("s3:GetObject", "arn:aws:s3:::my-bucket/key:with:colon", True, "S3 object key containing a colon"),
+        ("s3:GetObject", "arn:aws:s3:::my-bucket:*", False, "colon typed for the / separator"),
     ],
 )
 async def test_action_resource_matching(check, check_config, fetcher, action, resource, should_pass, desc):

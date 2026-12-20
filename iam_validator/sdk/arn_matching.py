@@ -115,7 +115,8 @@ def arn_strictly_valid(
     This is stricter than arn_matches() and enforces:
     - Resource type must be present and match
     - No wildcards in resource type portion
-    - No extra colons in resource ID
+    - No colon in place of the resource ID's ``/`` separator when the pattern
+      has no colon
 
     Args:
         arn_pattern: ARN pattern from AWS service definition
@@ -162,9 +163,14 @@ def arn_strictly_valid(
     # Strip variables first
     arn_id_without_vars = _strip_variables_from_arn(arn_id)
 
-    # If ARN has colons but pattern doesn't, it's invalid
+    # A colon where the pattern has none is a typo for the "/" separator
+    # (`bucket1:*` for `bucket1/*`) when it comes before the first "/". After
+    # it, the colon is part of a name, which IAM matches as an ordinary
+    # character: the Glue connection `aws:s3tables`, an S3 object key.
     if ":" in arn_id_without_vars and ":" not in pattern_id:
-        return False
+        slash = arn_id_without_vars.find("/")
+        if "/" not in pattern_id or slash == -1 or arn_id_without_vars.find(":") < slash:
+            return False
 
     return True
 

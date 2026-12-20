@@ -74,3 +74,8 @@ rebuilding it (and re-loading custom checks) every time.
 - `arn_matches`'s "S3 bucket disallows `/`" rule is now derived from the _pattern_
   (no `/` in the pattern's resource id), not from the resource-type _name_. See
   `tests/sdk/test_arn_matching.py` for the regression cases (S3 vs s3vectors).
+- `arn_strictly_valid`'s colon rule catches a colon typed for the `/` separator
+  (duo-labs/parliament#167): it rejects a colon before the resource ID's first `/`,
+  or any colon when the pattern has no `/`. A colon after the first `/` is part of a
+  name (Glue connection `aws:s3tables`, S3 object keys); name charsets are not in
+  the service definitions, so a colon in an ECR repository or IAM role name passes.

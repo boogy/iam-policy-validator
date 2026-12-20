@@ -4,6 +4,14 @@ All notable changes to IAM Policy Validator are documented in this file.
 
 The format is based on [Common Changelog](https://common-changelog.org/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.33.2] - 2026-12-21
+
+### Fixed
+
+- Reject a colon in an ARN's resource ID in `action_resource_matching` only where it stands for the `/` separator, so names containing one, such as the Glue connection `connection/aws:s3tables` and S3 object keys, no longer raise `resource_mismatch`; `bucket1:*` for `bucket1/*` and `user:alice` are still rejected ([#259])
+
+[#259]: https://github.com/boogy/iam-policy-validator/pull/259
+
 ## [1.33.1] - 2026-12-15
 
 ### Changed
