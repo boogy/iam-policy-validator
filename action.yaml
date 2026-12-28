@@ -249,19 +249,19 @@ runs:
             echo "📋 Sample of cached files:"
             ls -lh ~/.cache/iam-validator/aws_services | head -5 || true
 
-            # Update file modification times to prevent re-download due to TTL expiration
-            # GitHub Actions cache preserves original timestamps, which can cause files
-            # to appear expired even though they were just restored from cache
-            # Always update timestamps if files exist, regardless of exact cache hit
-            echo ""
-            echo "🔄 Updating file modification times to prevent unnecessary re-downloads"
-            find ~/.cache/iam-validator/aws_services -type f -name "*.json" -exec touch {} +
-            echo "✅ Updated timestamps for all cached files"
-
+            # GitHub Actions cache preserves original timestamps, so files restored
+            # from this week's cache can appear expired. Refresh their timestamps on
+            # an exact hit only: files restored from an earlier week keep theirs, so
+            # the TTL expires them and they are fetched again, including the services
+            # list, which would otherwise never learn of a service AWS adds.
             if [ "${{ steps.cache-aws-services.outputs.cache-hit }}" == "true" ]; then
               echo "✅ Exact cache key match"
+              echo ""
+              echo "🔄 Updating file modification times to prevent unnecessary re-downloads"
+              find ~/.cache/iam-validator/aws_services -type f -name "*.json" -exec touch {} +
+              echo "✅ Updated timestamps for cache hit"
             else
-              echo "ℹ️  Cache restored from previous week using restore-keys fallback"
+              echo "ℹ️  Cache restored from previous week using restore-keys fallback; expired files will be fetched again"
             fi
           fi
         else
